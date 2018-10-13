@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+
+# Synopsis: Save ssh SSH_AGENT_PID and SSH_AUTH_SOCK to
+#   $HOME/.ssh/agent_now_running, so that it may be sourced by new
+#   shells.  Also saves output of 'ssh-add -ls'.  Useful for systems
+#   that do not have keychain.
+
+# --------------------------------------------------------------------
+# $Source: /usr/local/7Rq/package/cur/ssh/shar/bin/RCS/ssh-agls,v $
+# $Date: 2011/05/29 05:36:05 $ GMT    $Revision: 1.4 $
+# --------------------------------------------------------------------
+
+# ====================================================================
+# Copyright (c) 2009 Tom Rodman <Rodman.T.S@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+# --------------------------------------------------------------------
+
+set -ue
+ourname=${0##*[\\/]}
+outfile=$HOME/.ssh/agent_now_running
+
+: $SSH_AGENT_PID $SSH_AUTH_SOCK
+
+{
+
+cat <<%%%
+# created by script $ourname
+# $(date)
+#   hint:    source $outfile
+
+export SSH_AGENT_PID=$SSH_AGENT_PID
+export SSH_AUTH_SOCK=$SSH_AUTH_SOCK
+
+# ssh-add -ls:
+$(ssh-add -ls |fold -s|sed 's~^~#   ~')
+
+# SSH_AUTH_SOCK:
+$(ls -lod "$SSH_AUTH_SOCK" |sed 's~^~#   ~')
+
+%%%
+
+} &> $outfile
+
+cat $outfile
